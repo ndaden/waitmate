@@ -15,22 +15,27 @@
 ## Screenshots
 
 <div align="center">
-  <img src="assets/hero-realistic-screen.png" alt="WaitMate Overview" width="100%" />
-</div>
-
-<br />
-
-<div align="center">
   <table>
     <tr>
-      <td align="center" width="33%">
-        <img src="assets/screenshot-desktop-idle.png" alt="WaitMate Idle" width="100%" />
+      <td align="center" width="25%">
+        <img src="assets/screenshot-welcome.png" alt="WaitMate Onboarding — Hi, I'm Bit" width="100%" />
+        <br />
+        <sub><strong>Onboarding · Meet Bit</strong></sub>
       </td>
-      <td align="center" width="33%">
-        <img src="assets/screenshot-desktop-youtube.png" alt="WaitMate YouTube" width="100%" />
+      <td align="center" width="25%">
+        <img src="assets/screenshot-menu.png" alt="WaitMate Cozy Keycaps Activity Hub" width="100%" />
+        <br />
+        <sub><strong>Cozy Keycaps Hub</strong></sub>
       </td>
-      <td align="center" width="33%">
-        <img src="assets/screenshot-desktop-snake.png" alt="WaitMate Snake" width="100%" />
+      <td align="center" width="25%">
+        <img src="assets/screenshot-snake.png" alt="WaitMate Pixel Snake CRT" width="100%" />
+        <br />
+        <sub><strong>Pixel Snake CRT</strong></sub>
+      </td>
+      <td align="center" width="25%">
+        <img src="assets/screenshot-idle.png" alt="WaitMate Idle Companion" width="180" />
+        <br />
+        <sub><strong>Calm Idle Mode</strong></sub>
       </td>
     </tr>
   </table>
