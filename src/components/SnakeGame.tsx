@@ -208,6 +208,7 @@ export const SnakeGame: React.FC = () => {
         }
         ctx.beginPath();
         ctx.arc(e1[0], e1[1], 1.35, 0, Math.PI * 2);
+        ctx.moveTo(e2[0] + 1.35, e2[1]);
         ctx.arc(e2[0], e2[1], 1.35, 0, Math.PI * 2);
         ctx.fill();
       }

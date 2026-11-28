@@ -117,8 +117,8 @@ export const NewsReader: React.FC<NewsReaderProps> = ({ onBack }) => {
         </button>
       </div>
 
-      {/* Scrollable News List capped at 250px to fit 460px window height */}
-      <div className="w-full max-h-[250px] overflow-y-auto space-y-1.5 pr-0.5 scrollbar-thin">
+      {/* Scrollable News List capped at 220px to fit 460px window height */}
+      <div className="w-full max-h-[220px] overflow-y-auto space-y-1.5 pr-0.5 scrollbar-thin">
         {isLoading && articles.length === 0 ? (
           <div className="py-10 flex flex-col items-center justify-center text-[#9399b2] space-y-2">
             <Loader2 className="w-6 h-6 animate-spin text-[#89dceb]" />
