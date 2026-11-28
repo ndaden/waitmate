@@ -20,6 +20,7 @@ test('BitMascot renders distinct SVG states for idle, hover, active, and success
   assert.ok(activeHtml.includes('data-bit-state="active"'), 'active state expected');
   assert.ok(activeHtml.includes('&gt;_'), 'active state should show >_ terminal prompt on CRT');
   assert.ok(activeHtml.includes('wm-anim-bob'), 'active state should bob head');
+  assert.ok(activeHtml.includes('fill-box'), 'active LED circle should anchor transform-box to fill-box');
 
   const successHtml = renderToStaticMarkup(React.createElement(BitMascot, { mood: 'success' }));
   assert.ok(successHtml.includes('data-bit-state="success"'), 'success state expected');
@@ -33,6 +34,9 @@ test('CompanionAvatar adapts mascot size between idle (76) and active (64) and s
   const idleHtml = renderToStaticMarkup(React.createElement(CompanionAvatar, { mood: 'idle' }));
   assert.ok(idleHtml.includes('width="76"'), 'idle avatar should render at 76px');
   assert.ok(idleHtml.includes('WaitMate'), 'idle avatar should show WaitMate keycap badge');
+  assert.ok(idleHtml.includes('shadow-none!'), 'avatar container and badge should enforce shadow-none!');
+  assert.ok(idleHtml.includes('[box-shadow:none]!'), 'avatar container and badge should emit literal box-shadow:none!important');
+  assert.ok(idleHtml.includes('border-b-[2.5px]'), 'idle WaitMate badge should have 2.5px bottom bevel');
 
   const activeHtml = renderToStaticMarkup(React.createElement(CompanionAvatar, { mood: 'active' }));
   assert.ok(activeHtml.includes('width="64"'), 'active avatar should render at 64px to preserve 460px window height');

@@ -58,7 +58,7 @@ export const BitMascot: React.FC<BitMascotProps> = ({
       viewBox="0 0 84 84"
       fill="none"
       data-bit-state={visualState}
-      className={`${animClass} block overflow-visible select-none`}
+      className={`${animClass} block overflow-visible select-none shadow-none! [box-shadow:none]!`}
       aria-label={`Bit companion (${visualState})`}
     >
       {/* Lo-Fi Headband */}
@@ -75,6 +75,7 @@ export const BitMascot: React.FC<BitMascotProps> = ({
         cy="17"
         r="3"
         fill={ledColor}
+        style={{ transformBox: 'fill-box', transformOrigin: 'center' }}
         className={isActive ? 'wm-anim-dot' : undefined}
       />
 

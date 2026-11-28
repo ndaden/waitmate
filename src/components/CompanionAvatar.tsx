@@ -44,7 +44,7 @@ export const CompanionAvatar: React.FC<CompanionAvatarProps> = ({
   const mascotSize = isIdle ? 76 : 64;
 
   return (
-    <div className="relative flex flex-col items-center select-none group">
+    <div className="relative flex flex-col items-center select-none group shadow-none! [box-shadow:none]!">
       <div
         onMouseDown={handleMouseDown}
         onMouseUp={handleMouseUp}
@@ -64,7 +64,7 @@ export const CompanionAvatar: React.FC<CompanionAvatarProps> = ({
 
         {/* Tactile keycap label in idle mode */}
         {isIdle && (
-          <div className="absolute bottom-0 z-20 px-2 py-0.5 rounded-md text-[9px] font-mono font-semibold tracking-wide bg-[#181825] text-[#9399b2] group-hover:text-[#f5e0dc] border border-[#313244] border-b-2 border-b-[#11111b] transition-colors">
+          <div className="absolute bottom-0 z-20 px-2 py-0.5 rounded-md text-[9px] font-mono font-semibold tracking-wide bg-[#181825] text-[#9399b2] group-hover:text-[#f5e0dc] border border-[#313244] border-b-[2.5px] border-b-[#11111b] shadow-none! [box-shadow:none]! transition-colors">
             WaitMate
           </div>
         )}
