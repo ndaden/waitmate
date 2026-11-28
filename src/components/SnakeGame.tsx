@@ -8,7 +8,7 @@ interface Position {
 
 const GRID_COLS = 20;
 const GRID_ROWS = 14;
-const CELL_SIZE = 14; // pixels -> 280 x 196 px
+const CELL_SIZE = 14; // 280 x 196 px
 const INITIAL_SNAKE: Position[] = [
   { x: 6, y: 7 },
   { x: 5, y: 7 },
@@ -30,7 +30,6 @@ export const SnakeGame: React.FC = () => {
   const nextDirectionRef = useRef<string>(INITIAL_DIRECTION);
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
 
-  // Générer une nourriture aléatoire en dehors du corps du serpent
   const spawnFood = useCallback((currentSnake: Position[]): Position & { isBonus?: boolean } => {
     let newPos: Position;
     let collision = true;
@@ -41,11 +40,10 @@ export const SnakeGame: React.FC = () => {
       };
       collision = currentSnake.some((segment) => segment.x === newPos.x && segment.y === newPos.y);
     }
-    const isBonus = Math.random() < 0.25; // 25% de chance de bonus doré
+    const isBonus = Math.random() < 0.25;
     return { ...newPos!, isBonus };
   }, []);
 
-  // Redémarrer le jeu
   const resetGame = useCallback(() => {
     setSnake(INITIAL_SNAKE);
     nextDirectionRef.current = INITIAL_DIRECTION;
@@ -54,7 +52,6 @@ export const SnakeGame: React.FC = () => {
     setFood(spawnFood(INITIAL_SNAKE));
   }, [spawnFood]);
 
-  // Changer de direction de manière sécurisée
   const changeDirection = useCallback((newDir: string) => {
     const current = nextDirectionRef.current;
     if (newDir === 'UP' && current !== 'DOWN') nextDirectionRef.current = 'UP';
@@ -63,7 +60,6 @@ export const SnakeGame: React.FC = () => {
     if (newDir === 'RIGHT' && current !== 'LEFT') nextDirectionRef.current = 'RIGHT';
   }, []);
 
-  // Gestion des touches clavier (Flèches, WASD et ZQSD)
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
       if (['ArrowUp', 'KeyW', 'KeyZ'].includes(e.code)) {
@@ -88,11 +84,9 @@ export const SnakeGame: React.FC = () => {
     return () => window.removeEventListener('keydown', handleKeyDown);
   }, [changeDirection, isGameOver, resetGame]);
 
-  // Boucle de jeu (Game Loop)
   useEffect(() => {
     if (isGameOver) return;
 
-    // Calcul de la vitesse dynamique (accélère légèrement avec le score)
     const currentSpeed = Math.max(65, BASE_SPEED_MS - Math.floor(score / 30) * 8);
 
     const gameInterval = setInterval(() => {
@@ -106,7 +100,6 @@ export const SnakeGame: React.FC = () => {
         else if (dir === 'LEFT') newHead = { x: head.x - 1, y: head.y };
         else newHead = { x: head.x + 1, y: head.y };
 
-        // Collision avec les murs
         if (
           newHead.x < 0 ||
           newHead.x >= GRID_COLS ||
@@ -117,7 +110,6 @@ export const SnakeGame: React.FC = () => {
           return prevSnake;
         }
 
-        // Collision avec soi-même
         if (prevSnake.some((seg) => seg.x === newHead.x && seg.y === newHead.y)) {
           setIsGameOver(true);
           return prevSnake;
@@ -125,7 +117,6 @@ export const SnakeGame: React.FC = () => {
 
         const newSnake = [newHead, ...prevSnake];
 
-        // Manger la nourriture
         if (newHead.x === food.x && newHead.y === food.y) {
           const points = food.isBonus ? 30 : 10;
           setScore((s) => {
@@ -138,7 +129,7 @@ export const SnakeGame: React.FC = () => {
           });
           setFood(spawnFood(newSnake));
         } else {
-          newSnake.pop(); // Retirer la queue
+          newSnake.pop();
         }
 
         return newSnake;
@@ -148,19 +139,18 @@ export const SnakeGame: React.FC = () => {
     return () => clearInterval(gameInterval);
   }, [food, isGameOver, score, highScore, spawnFood]);
 
-  // Dessin sur Canvas
   useEffect(() => {
     const canvas = canvasRef.current;
     if (!canvas) return;
     const ctx = canvas.getContext('2d');
     if (!ctx) return;
 
-    // Fond
-    ctx.fillStyle = '#090d16';
+    // CRT Dark Phosphor Background
+    ctx.fillStyle = '#11111b';
     ctx.fillRect(0, 0, canvas.width, canvas.height);
 
-    // Grille discrète
-    ctx.strokeStyle = 'rgba(255, 255, 255, 0.035)';
+    // Subtle CRT Grid
+    ctx.strokeStyle = 'rgba(205, 214, 244, 0.04)';
     ctx.lineWidth = 0.5;
     for (let x = 0; x <= GRID_COLS; x++) {
       ctx.beginPath();
@@ -175,63 +165,73 @@ export const SnakeGame: React.FC = () => {
       ctx.stroke();
     }
 
-    // Dessin de la nourriture
+    // Food: Gold Bonus Orb or Cute Pink Apple with Mint Stem
+    const fx = food.x * CELL_SIZE + CELL_SIZE / 2;
+    const fy = food.y * CELL_SIZE + CELL_SIZE / 2;
     if (food.isBonus) {
-      ctx.fillStyle = '#f59e0b';
+      ctx.fillStyle = '#f9e2af';
       ctx.beginPath();
-      ctx.arc(
-        food.x * CELL_SIZE + CELL_SIZE / 2,
-        food.y * CELL_SIZE + CELL_SIZE / 2,
-        CELL_SIZE / 2 - 1,
-        0,
-        Math.PI * 2
-      );
+      ctx.arc(fx, fy, CELL_SIZE / 2 - 1, 0, Math.PI * 2);
       ctx.fill();
     } else {
-      ctx.fillStyle = '#10b981';
+      ctx.fillStyle = '#f38ba8';
       ctx.beginPath();
-      ctx.arc(
-        food.x * CELL_SIZE + CELL_SIZE / 2,
-        food.y * CELL_SIZE + CELL_SIZE / 2,
-        CELL_SIZE / 2 - 2,
-        0,
-        Math.PI * 2
-      );
+      ctx.arc(fx, fy + 0.5, CELL_SIZE / 2 - 2, 0, Math.PI * 2);
       ctx.fill();
+      ctx.fillStyle = '#a6e3a1';
+      ctx.fillRect(fx - 1, food.y * CELL_SIZE + 1, 2, 2.5);
     }
 
-    // Dessin du serpent
+    // Pastel Snake with Cute Directional Eyes on Head
+    const dir = nextDirectionRef.current;
     snake.forEach((segment, idx) => {
-      ctx.fillStyle = idx === 0 ? '#38bdf8' : '#64748b';
+      const sx = segment.x * CELL_SIZE;
+      const sy = segment.y * CELL_SIZE;
+      ctx.fillStyle = idx === 0 ? '#a6e3a1' : idx % 2 === 1 ? '#94e2d5' : '#89dceb';
       ctx.beginPath();
-      ctx.roundRect(
-        segment.x * CELL_SIZE + 1,
-        segment.y * CELL_SIZE + 1,
-        CELL_SIZE - 2,
-        CELL_SIZE - 2,
-        idx === 0 ? 4 : 3
-      );
+      ctx.roundRect(sx + 1, sy + 1, CELL_SIZE - 2, CELL_SIZE - 2, idx === 0 ? 4 : 3);
       ctx.fill();
+
+      if (idx === 0) {
+        ctx.fillStyle = '#11111b';
+        let e1: [number, number] = [sx + 9.5, sy + 4.5];
+        let e2: [number, number] = [sx + 9.5, sy + 9.5];
+        if (dir === 'LEFT') {
+          e1 = [sx + 4.5, sy + 4.5];
+          e2 = [sx + 4.5, sy + 9.5];
+        } else if (dir === 'UP') {
+          e1 = [sx + 4.5, sy + 4.5];
+          e2 = [sx + 9.5, sy + 4.5];
+        } else if (dir === 'DOWN') {
+          e1 = [sx + 4.5, sy + 9.5];
+          e2 = [sx + 9.5, sy + 9.5];
+        }
+        ctx.beginPath();
+        ctx.arc(e1[0], e1[1], 1.35, 0, Math.PI * 2);
+        ctx.arc(e2[0], e2[1], 1.35, 0, Math.PI * 2);
+        ctx.fill();
+      }
     });
   }, [snake, food]);
 
   return (
     <div className="flex flex-col items-center w-full select-none">
-      {/* Barre de score */}
-      <div className="w-full flex items-center justify-between px-2.5 py-1 mb-2 rounded-lg bg-slate-900 border border-slate-800 text-xs">
+      {/* Monospace Score Bar */}
+      <div className="w-full flex items-center justify-between px-2.5 py-1 mb-2 rounded-lg bg-[#181825] border border-[#313244] text-xs font-mono">
         <div className="flex items-center space-x-1.5">
-          <span className="text-[10px] text-slate-400">Score:</span>
-          <span className="font-mono font-bold text-slate-200">{score}</span>
+          <span className="text-[10px] text-[#9399b2]">SCORE</span>
+          <span className="font-extrabold text-[#a6e3a1]">{score}</span>
         </div>
 
-        <div className="flex items-center space-x-1.5 text-slate-400">
-          <Trophy className="w-3 h-3 text-amber-400" />
-          <span className="font-mono font-bold text-slate-200">{highScore}</span>
+        <div className="flex items-center space-x-1.5">
+          <Trophy className="w-3 h-3 text-[#f9e2af]" />
+          <span className="text-[10px] text-[#9399b2]">HI</span>
+          <span className="font-extrabold text-[#f9e2af]">{highScore}</span>
         </div>
       </div>
 
-      {/* Zone Canvas Maximisée & Overlay Game Over */}
-      <div className="w-full relative rounded-xl overflow-hidden border border-slate-800 bg-slate-950 flex items-center justify-center shadow-inner">
+      {/* CRT Screen Canvas */}
+      <div className="w-full relative rounded-xl overflow-hidden border-2 border-[#313244] bg-[#11111b] flex items-center justify-center">
         <canvas
           ref={canvasRef}
           width={GRID_COLS * CELL_SIZE}
@@ -240,26 +240,26 @@ export const SnakeGame: React.FC = () => {
         />
 
         {isGameOver && (
-          <div className="absolute inset-0 bg-slate-950/90 flex flex-col items-center justify-center p-3 text-center animate-in fade-in">
-            <span className="text-sm font-bold text-rose-400 mb-1 uppercase tracking-wider">
+          <div className="absolute inset-0 bg-[#11111b]/92 flex flex-col items-center justify-center p-3 text-center animate-in fade-in">
+            <span className="text-sm font-mono font-extrabold text-[#f38ba8] mb-0.5 uppercase tracking-wider">
               Game Over
             </span>
-            <span className="text-xs text-slate-300 mb-3">{score} points</span>
+            <span className="text-xs font-mono text-[#cdd6f4] mb-3">{score} pts</span>
             <button
               onClick={resetGame}
-              className="flex items-center space-x-1.5 px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 font-medium text-xs cursor-pointer transition-all active:scale-95 shadow-md"
+              className="keycap-sm flex items-center space-x-1.5 px-3 py-1.5 font-semibold text-xs cursor-pointer"
             >
-              <RefreshCw className="w-3.5 h-3.5" />
+              <RefreshCw className="w-3.5 h-3.5 text-[#a6e3a1]" />
               <span>Play Again (Space)</span>
             </button>
           </div>
         )}
       </div>
 
-      {/* Footer Minimaliste */}
-      <div className="mt-2 flex items-center justify-between w-full px-1 text-[10px] text-slate-500 font-mono">
-        <span>Arrows / WASD / ZQSD</span>
-        <span>Space: Restart</span>
+      {/* Keyboard Hints */}
+      <div className="mt-2 flex items-center justify-between w-full px-1 text-[10px] text-[#6c7086] font-mono">
+        <span>[WASD / ZQSD / Arrows]</span>
+        <span>[SPACE] Replay</span>
       </div>
     </div>
   );

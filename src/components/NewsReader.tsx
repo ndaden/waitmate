@@ -69,14 +69,14 @@ export const NewsReader: React.FC<NewsReaderProps> = ({ onBack }) => {
 
   return (
     <div className="flex flex-col w-full select-none animate-in fade-in duration-150">
-      {/* Category Tabs Bar & Back/Refresh Button */}
-      <div className="w-full flex items-center justify-between gap-1 mb-2 pb-1 border-b border-white/5">
+      {/* Keycap Category Tabs & Refresh */}
+      <div className="w-full flex items-center justify-between gap-1 mb-2 pb-1.5 border-b border-dashed border-[#313244]">
         <div className="flex items-center space-x-1 overflow-x-auto no-scrollbar py-0.5">
           {onBack && (
             <button
               type="button"
               onClick={onBack}
-              className="flex items-center space-x-1 px-2 py-0.5 rounded-lg text-[10px] font-medium border bg-slate-800/80 hover:bg-slate-700 border-slate-700 text-slate-300 hover:text-white transition-all cursor-pointer mr-0.5"
+              className="keycap-sm flex items-center space-x-1 px-2 py-0.5 text-[10px] font-semibold cursor-pointer mr-0.5"
               title="Back to Hub menu"
             >
               <ArrowLeft className="w-2.5 h-2.5" />
@@ -92,10 +92,8 @@ export const NewsReader: React.FC<NewsReaderProps> = ({ onBack }) => {
                 key={cat.id}
                 type="button"
                 onClick={() => handleSelectCategory(cat.id)}
-                className={`flex items-center space-x-1 px-2 py-0.5 rounded-lg text-[10px] font-medium border transition-all cursor-pointer active:scale-95 ${
-                  isSelected
-                    ? 'bg-slate-800 border-slate-600 text-white shadow-xs'
-                    : 'bg-slate-900/90 border-slate-800 text-slate-400 hover:text-slate-200 hover:border-slate-700'
+                className={`keycap-sm flex items-center space-x-1 px-2 py-0.5 text-[10px] font-semibold cursor-pointer ${
+                  isSelected ? 'keycap-sm-active' : ''
                 }`}
               >
                 <Icon className="w-2.5 h-2.5" />
@@ -112,27 +110,27 @@ export const NewsReader: React.FC<NewsReaderProps> = ({ onBack }) => {
             loadNews(category);
           }}
           disabled={isLoading}
-          className="p-1 rounded-lg bg-slate-900 border border-slate-800 text-slate-400 hover:text-slate-200 hover:bg-slate-800 transition-colors cursor-pointer disabled:opacity-50 flex-shrink-0"
+          className="keycap-sm p-1 cursor-pointer disabled:opacity-50 flex-shrink-0"
           title="Refresh headlines"
         >
-          <RotateCcw className={`w-3 h-3 ${isLoading ? 'animate-spin' : ''}`} />
+          <RotateCcw className={`w-3 h-3 ${isLoading ? 'animate-spin text-[#cba6f7]' : ''}`} />
         </button>
       </div>
 
-      {/* News List Container */}
-      <div className="w-full max-h-[280px] overflow-y-auto space-y-1.5 pr-0.5 scrollbar-thin">
+      {/* Scrollable News List capped at 250px to fit 460px window height */}
+      <div className="w-full max-h-[250px] overflow-y-auto space-y-1.5 pr-0.5 scrollbar-thin">
         {isLoading && articles.length === 0 ? (
-          <div className="py-12 flex flex-col items-center justify-center text-slate-400 space-y-2">
-            <Loader2 className="w-6 h-6 animate-spin text-cyan-400" />
-            <span className="text-xs">Fetching {category} headlines...</span>
+          <div className="py-10 flex flex-col items-center justify-center text-[#9399b2] space-y-2">
+            <Loader2 className="w-6 h-6 animate-spin text-[#89dceb]" />
+            <span className="text-xs font-mono">Fetching {category} wire...</span>
           </div>
         ) : error && articles.length === 0 ? (
-          <div className="py-10 flex flex-col items-center justify-center text-center p-3 space-y-2">
-            <AlertCircle className="w-6 h-6 text-amber-400" />
-            <span className="text-xs text-slate-300">{error}</span>
+          <div className="py-8 flex flex-col items-center justify-center text-center p-3 space-y-2">
+            <AlertCircle className="w-6 h-6 text-[#fab387]" />
+            <span className="text-xs text-[#cdd6f4]">{error}</span>
             <button
               onClick={() => loadNews(category)}
-              className="px-3 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs text-white cursor-pointer transition-all"
+              className="keycap-sm px-3 py-1 text-xs font-semibold cursor-pointer"
             >
               Try Again
             </button>
@@ -142,22 +140,20 @@ export const NewsReader: React.FC<NewsReaderProps> = ({ onBack }) => {
             <div
               key={idx}
               onClick={() => handleOpenArticle(item.link)}
-              className="group p-2.5 rounded-xl bg-slate-900/80 hover:bg-slate-800/90 border border-slate-800 hover:border-slate-700 transition-all cursor-pointer active:scale-98 relative"
+              className="group p-2.5 keycap-row cursor-pointer relative"
             >
-              {/* Header: Source Pill + Date */}
               <div className="flex items-center justify-between mb-1">
-                <span className="px-1.5 py-0.2 rounded-md bg-slate-800 border border-slate-700/80 text-[9px] font-semibold text-cyan-300 truncate max-w-[170px]">
+                <span className="px-1.5 py-0.5 rounded bg-[#313244] text-[9px] font-mono font-semibold text-[#89dceb] truncate max-w-[170px]">
                   {item.source}
                 </span>
 
-                <div className="flex items-center space-x-1 text-[10px] text-slate-400">
+                <div className="flex items-center space-x-1 text-[10px] font-mono text-[#6c7086]">
                   <span>{item.pub_date}</span>
-                  <ExternalLink className="w-2.5 h-2.5 opacity-0 group-hover:opacity-100 transition-opacity text-slate-400 group-hover:text-cyan-300" />
+                  <ExternalLink className="w-2.5 h-2.5 opacity-0 group-hover:opacity-100 transition-opacity text-[#89dceb]" />
                 </div>
               </div>
 
-              {/* Title */}
-              <h4 className="text-[11px] font-medium leading-snug text-slate-200 group-hover:text-white transition-colors line-clamp-2">
+              <h4 className="text-[11px] font-semibold leading-snug text-[#cdd6f4] group-hover:text-[#f5e0dc] transition-colors line-clamp-2">
                 {item.title}
               </h4>
             </div>
@@ -165,12 +161,12 @@ export const NewsReader: React.FC<NewsReaderProps> = ({ onBack }) => {
         )}
       </div>
 
-      {/* Footer Info */}
-      <div className="mt-2 flex items-center justify-between w-full px-1 text-[10px] text-slate-500">
+      {/* Footer */}
+      <div className="mt-2 flex items-center justify-between w-full px-1 text-[10px] font-mono text-[#6c7086]">
         {onBack ? (
           <button
             onClick={onBack}
-            className="flex items-center space-x-1 text-slate-400 hover:text-cyan-300 transition-colors cursor-pointer"
+            className="flex items-center space-x-1 text-[#9399b2] hover:text-[#89dceb] transition-colors cursor-pointer"
           >
             <ArrowLeft className="w-2.5 h-2.5" />
             <span>Back to Menu</span>
