@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react';
-import { Clock, GripHorizontal, Gamepad2, X, ChevronRight, ArrowLeft, Video, Pin, Newspaper } from 'lucide-react';
+import { Clock, GripHorizontal, Gamepad2, X, ArrowLeft, Headphones, Pin, Newspaper } from 'lucide-react';
 import { invoke } from '@tauri-apps/api/core';
 import { GameStats, StartPayload } from '../types';
 import { SnakeGame } from './SnakeGame';
@@ -48,66 +48,63 @@ export const MiniGame: React.FC<MiniGameProps> = ({
   };
 
   return (
-    <div className="w-80 glass-panel rounded-2xl p-3 border border-slate-800 text-white select-none">
-      {/* Header */}
+    <div className="w-80 bit-panel p-3 select-none">
+      {/* Terminal Status Bar Header */}
       <div
         onMouseDown={handleHeaderMouseDown}
-        className="flex items-center justify-between border-b border-white/5 pb-2 mb-2.5 cursor-grab active:cursor-grabbing"
+        className="flex items-center justify-between border-b border-dashed border-[#313244] pb-2 mb-2.5 cursor-grab active:cursor-grabbing"
       >
-        <div className="flex items-center space-x-2">
-          {view !== 'hub' ? (
+        <div className="flex items-center space-x-1.5 min-w-0">
+          {view !== 'hub' && (
             <button
               onClick={(e) => {
                 e.stopPropagation();
                 setView('hub');
               }}
-              className="p-1 rounded-lg bg-slate-800/80 hover:bg-slate-700 border border-slate-700 text-slate-300 hover:text-white transition-all cursor-pointer"
-              title="Back"
+              className="keycap-sm p-1 cursor-pointer"
+              title="Back to Hub"
             >
               <ArrowLeft className="w-3.5 h-3.5" />
             </button>
-          ) : (
-            <div className="w-2 h-2 rounded-full bg-cyan-400 ml-0.5" />
           )}
 
-          <div className="flex items-center space-x-1.5">
-            <span className="text-xs font-semibold text-slate-200">
-              {startPayload?.model || "AI"}
+          <div className="flex items-center space-x-1.5 px-2 py-0.5 rounded-lg bg-[#181825] border border-[#313244] min-w-0">
+            <span className="w-1.5 h-1.5 rounded-full bg-[#a6e3a1] wm-anim-dot flex-shrink-0" />
+            <span className="text-[11px] font-mono font-bold text-[#cba6f7] truncate max-w-[96px]">
+              {`>_ ${startPayload?.model || 'AI'}`}
             </span>
-            <GripHorizontal className="w-3 h-3 text-slate-600" />
           </div>
+
+          <GripHorizontal className="w-3 h-3 text-[#6c7086] flex-shrink-0" />
         </div>
 
-        <div className="flex items-center space-x-1.5">
-          {/* Bouton Garder Ouvert (Pin / Auto-close) */}
+        <div className="flex items-center space-x-1.5 flex-shrink-0">
           {onToggleKeepOpen && (
             <button
               onClick={(e) => {
                 e.stopPropagation();
                 onToggleKeepOpen();
               }}
-              className={`flex items-center space-x-1 px-1.5 py-0.5 rounded-lg border text-[10px] font-medium transition-all cursor-pointer active:scale-95 ${
-                keepOpen
-                  ? 'bg-cyan-500/20 border-cyan-500/50 text-cyan-300 shadow-xs'
-                  : 'bg-slate-900/90 border-slate-800 text-slate-400 hover:text-slate-200 hover:border-slate-700'
+              className={`keycap-sm flex items-center space-x-1 px-1.5 py-0.5 text-[10px] font-semibold cursor-pointer ${
+                keepOpen ? 'keycap-sm-active' : ''
               }`}
               title={
                 keepOpen
                   ? "Keep open: Enabled (won't auto-close when AI finishes)"
-                  : "Auto-close: Enabled (click to keep open)"
+                  : 'Auto-close: Enabled (click to keep open)'
               }
             >
               <Pin
                 className={`w-3 h-3 transition-transform ${
-                  keepOpen ? 'fill-cyan-400 text-cyan-400 -rotate-45' : 'text-slate-400'
+                  keepOpen ? 'fill-[#cba6f7] text-[#cba6f7] -rotate-45' : 'text-[#9399b2]'
                 }`}
               />
-              <span className="text-[10px]">{keepOpen ? 'Pinned' : 'Auto'}</span>
+              <span>{keepOpen ? 'Pinned' : 'Auto'}</span>
             </button>
           )}
 
-          <div className="flex items-center space-x-1 px-2 py-0.5 rounded-full bg-slate-900 border border-slate-800 text-xs font-mono text-slate-300">
-            <Clock className="w-3 h-3 text-slate-400" />
+          <div className="timer-chip flex items-center space-x-1 px-2 py-0.5 text-[11px] font-bold">
+            <Clock className="w-3 h-3 text-[#fab387]" />
             <span>{formatTime(stats.elapsedSeconds)}</span>
           </div>
 
@@ -116,7 +113,7 @@ export const MiniGame: React.FC<MiniGameProps> = ({
               e.stopPropagation();
               onClose();
             }}
-            className="p-1 rounded-lg bg-slate-800/80 hover:bg-slate-700 border border-slate-700 text-slate-400 hover:text-white transition-all cursor-pointer active:scale-95"
+            className="keycap-sm p-1 cursor-pointer"
             title="Close"
           >
             <X className="w-3.5 h-3.5" />
@@ -124,97 +121,103 @@ export const MiniGame: React.FC<MiniGameProps> = ({
         </div>
       </div>
 
-      {/* VUE 1 : ACTIVITY HUB */}
+      {/* VIEW 1: ACTIVITY HUB */}
       {view === 'hub' && (
         <div className="animate-in fade-in duration-150 space-y-1.5 py-0.5">
-          {/* Option Snake */}
+          {/* Pixel Snake */}
           <button
             onClick={() => setView('snake')}
-            className="w-full p-2.5 rounded-xl bg-slate-900/80 hover:bg-slate-800/90 border border-slate-800 hover:border-slate-700 flex items-center justify-between transition-all group cursor-pointer active:scale-98"
+            className="w-full p-2.5 keycap-row flex items-center justify-between group cursor-pointer"
           >
             <div className="flex items-center space-x-3">
-              <div className="p-2 rounded-lg bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 group-hover:scale-105 transition-transform">
+              <div className="p-2 rounded-xl bg-[#a6e3a1]/12 text-[#a6e3a1] border border-[#a6e3a1]/30 group-hover:scale-105 transition-transform">
                 <Gamepad2 className="w-4 h-4" />
               </div>
               <div className="text-left">
-                <div className="text-xs font-medium text-white group-hover:text-emerald-300 transition-colors">
-                  Snake
+                <div className="text-xs font-bold text-[#f5e0dc] group-hover:text-[#a6e3a1] transition-colors">
+                  Pixel Snake
                 </div>
-                <div className="text-[10px] text-slate-500 font-mono">
-                  Best: {snakeHighScore}
+                <div className="text-[10px] text-[#a6e3a1] font-mono">
+                  HI-SCORE: {snakeHighScore}
                 </div>
               </div>
             </div>
-            <ChevronRight className="w-4 h-4 text-slate-600 group-hover:text-emerald-400 transition-colors" />
+            <span className="font-mono text-xs text-[#6c7086] group-hover:text-[#a6e3a1] transition-colors pr-0.5">
+              ↵
+            </span>
           </button>
 
-          {/* Option YouTube */}
+          {/* Lo-Fi & Clips */}
           <button
             onClick={() => setView('youtube')}
-            className="w-full p-2.5 rounded-xl bg-slate-900/80 hover:bg-slate-800/90 border border-slate-800 hover:border-slate-700 flex items-center justify-between transition-all group cursor-pointer active:scale-98"
+            className="w-full p-2.5 keycap-row flex items-center justify-between group cursor-pointer"
           >
             <div className="flex items-center space-x-3">
-              <div className="p-2 rounded-lg bg-rose-500/10 text-rose-400 border border-rose-500/20 group-hover:scale-105 transition-transform">
-                <Video className="w-4 h-4" />
+              <div className="p-2 rounded-xl bg-[#f38ba8]/12 text-[#f38ba8] border border-[#f38ba8]/30 group-hover:scale-105 transition-transform">
+                <Headphones className="w-4 h-4" />
               </div>
               <div className="text-left">
-                <div className="text-xs font-medium text-white group-hover:text-rose-300 transition-colors">
-                  YouTube
+                <div className="text-xs font-bold text-[#f5e0dc] group-hover:text-[#f38ba8] transition-colors">
+                  Lo-Fi &amp; Clips
                 </div>
-                <div className="text-[10px] text-slate-500">
-                  Random clips by keyword
+                <div className="text-[10px] text-[#9399b2]">
+                  Ambient beats &amp; random videos
                 </div>
               </div>
             </div>
-            <ChevronRight className="w-4 h-4 text-slate-600 group-hover:text-rose-400 transition-colors" />
+            <span className="font-mono text-xs text-[#6c7086] group-hover:text-[#f38ba8] transition-colors pr-0.5">
+              ↵
+            </span>
           </button>
 
-          {/* Option News */}
+          {/* Dev & World Wire */}
           <button
             onClick={() => setView('news')}
-            className="w-full p-2.5 rounded-xl bg-slate-900/80 hover:bg-slate-800/90 border border-slate-800 hover:border-slate-700 flex items-center justify-between transition-all group cursor-pointer active:scale-98"
+            className="w-full p-2.5 keycap-row flex items-center justify-between group cursor-pointer"
           >
             <div className="flex items-center space-x-3">
-              <div className="p-2 rounded-lg bg-cyan-500/10 text-cyan-400 border border-cyan-500/20 group-hover:scale-105 transition-transform">
+              <div className="p-2 rounded-xl bg-[#89dceb]/12 text-[#89dceb] border border-[#89dceb]/30 group-hover:scale-105 transition-transform">
                 <Newspaper className="w-4 h-4" />
               </div>
               <div className="text-left">
-                <div className="text-xs font-medium text-white group-hover:text-cyan-300 transition-colors">
-                  Latest News
+                <div className="text-xs font-bold text-[#f5e0dc] group-hover:text-[#89dceb] transition-colors">
+                  Dev &amp; World Wire
                 </div>
-                <div className="text-[10px] text-slate-500">
-                  World & trending headlines
+                <div className="text-[10px] text-[#9399b2]">
+                  Live Top · Tech · World feeds
                 </div>
               </div>
             </div>
-            <ChevronRight className="w-4 h-4 text-slate-600 group-hover:text-cyan-400 transition-colors" />
+            <span className="font-mono text-xs text-[#6c7086] group-hover:text-[#89dceb] transition-colors pr-0.5">
+              ↵
+            </span>
           </button>
 
-          {/* Close button */}
+          {/* Subtle Dismiss */}
           <button
             onClick={onClose}
-            className="w-full mt-1 py-1.5 rounded-lg text-xs text-slate-400 hover:text-slate-200 transition-colors cursor-pointer text-center"
+            className="w-full mt-0.5 py-1 rounded-lg text-[11px] font-mono text-[#6c7086] hover:text-[#cdd6f4] transition-colors cursor-pointer text-center"
           >
-            Close
+            [esc] Hide panel
           </button>
         </div>
       )}
 
-      {/* VUE 2 : SNAKE */}
+      {/* VIEW 2: SNAKE */}
       {view === 'snake' && (
         <div className="animate-in fade-in duration-150">
           <SnakeGame />
         </div>
       )}
 
-      {/* VUE 3 : YOUTUBE */}
+      {/* VIEW 3: YOUTUBE */}
       {view === 'youtube' && (
         <div className="animate-in fade-in duration-150">
           <YouTubePlayer />
         </div>
       )}
 
-      {/* VUE 4 : NEWS */}
+      {/* VIEW 4: NEWS */}
       {view === 'news' && (
         <div className="animate-in fade-in duration-150">
           <NewsReader onBack={() => setView('hub')} />
